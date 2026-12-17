@@ -15,7 +15,7 @@ def check_pdf(path: Path) -> dict:
     page_n = len(pdf_file.pages)
 
     chars_first_10 = 0
-    for i in range(min(10, page_n)-1):
+    for i in range(min(10, page_n)):
         chars_first_10 += len(pdf_file.pages[i].extract_text())
 
     return {"file": path.name, "pages": page_n, "chars_first_10": chars_first_10}
