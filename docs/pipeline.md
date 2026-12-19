@@ -24,3 +24,13 @@ A page is **not good** if:
 - it is in the first 15 pages or the last 10 pages of its document
 - its text is shorter than 600 characters
 - more than 20% of its lines contain `....` (likely a table of contents)
+
+## 4. Draft questions: `eval/draft_questions.jsonl`
+
+For each page in `eval/candidates.jsonl`, one question and a short answer (max 25 words) were written by an AI. A human then checks them (`verified` is set to `true` once checked).
+
+Language follows the record (`en` or `de`). Pages with only figures or number tables are marked `"skipped": true`, with `question` and `answer` set to `null`.
+
+```json
+{"lang": "en", "question": "...", "doc": "R911318790", "pages": [33], "answer": "...", "verified": false}
+```
