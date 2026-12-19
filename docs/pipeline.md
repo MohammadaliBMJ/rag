@@ -34,3 +34,18 @@ Language follows the record (`en` or `de`). Pages with only figures or number ta
 ```json
 {"lang": "en", "question": "...", "doc": "R911318790", "pages": [33], "answer": "...", "verified": false}
 ```
+
+## 5. `src/evaluate_questions.py`: human review
+
+Goes through `eval/draft_questions.jsonl` in the terminal and shows each question with its answer and the page text. Skipped, verified and deleted records are not shown again. For each question you choose:
+- `k`: keep (sets `verified` to `true`)
+- `e`: edit the question, then keep it
+- `d`: delete (sets `deleted` to `true`)
+- `q`: quit
+
+Progress is saved to the draft file after every question, so you can quit and continue later. All verified, non-deleted questions are written to `eval/questions.jsonl` with an `id`. The file is rebuilt on every run, and IDs are reassigned each time.
+
+Review rules:
+1. The answer is correct compared to the page text.
+2. The question is clear without the page.
+3. It does not reuse more than 4 words in a row from the page.
