@@ -226,3 +226,5 @@ __marimo__/
 data/raw/
 data/
 eval/candidates.jsonl
+eval/draft_questions*.jsonl
+eval/*.backup.jsonl
