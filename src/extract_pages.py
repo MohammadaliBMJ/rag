@@ -2,6 +2,7 @@ import pypdf
 from pathlib import Path
 import json
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,24 @@ def extract_pages(pdf_path: Path) ->list[dict]:
     return page_list
 
 
+def join_broken_words(text: str) -> str:
+    """Join words that the PDF splits at line ends.
+
+    Removes the hyphen U+2010 and the line break after it, unless a page
+    footer comes next. Normal hyphens ("-") are not changed.
+
+    Args:
+        text: Extracted text of one page.
+
+    Returns:
+        The text with split words joined.
+    """
+    footer = r"\s*(?:IndraDrive\b|\d+/\d+|DOK-INDRV|Bosch Rexroth AG)"
+    text_fixed = re.sub(rf"\u2010\n(?!{footer})", "", text)
+
+    return text_fixed
+
+
 def main():
     """Extract pages from PDFs in data/raw and write them to JSONL.
 
@@ -47,6 +66,7 @@ def main():
             logger.info("%s: %d pages", pdf_path.name, len(page_list))
 
             for page in page_list:
+                page["text"] = join_broken_words(page["text"])
                 json.dump(page, jsonl_file, ensure_ascii=False)
                 jsonl_file.write("\n")
 
