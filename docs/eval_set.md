@@ -1,0 +1,37 @@
+# Evaluation set
+
+How the questions used to test retrieval are made.
+
+## `src/sample_pages.py`: sample candidate pages
+
+Loads `data/processed/pages.jsonl`, keeps only good pages, and randomly picks up to 10 per document (fixed seed, so the result is reproducible). Writes them to `eval/candidates.jsonl`.
+
+A page is **not good** if:
+- it is in the first 15 pages or the last 10 pages of its document
+- its text is shorter than 600 characters
+- more than 20% of its lines contain `....` (likely a table of contents)
+
+## Draft questions: `eval/draft_questions.jsonl`
+
+For each page in `eval/candidates.jsonl`, one question and a short answer (max 25 words) were written by an AI. A human then checks them (`verified` is set to `true` once checked).
+
+Language follows the record (`en` or `de`). Pages with only figures or number tables are marked `"skipped": true`, with `question` and `answer` set to `null`.
+
+```json
+{"lang": "en", "question": "...", "doc": "R911318790", "pages": [33], "answer": "...", "verified": false}
+```
+
+## `src/evaluate_questions.py`: human review
+
+Goes through `eval/draft_questions.jsonl` in the terminal and shows each question with its answer and the page text. Skipped, verified and deleted records are not shown again. For each question you choose:
+- `k`: keep (sets `verified` to `true`)
+- `e`: edit the question, then keep it
+- `d`: delete (sets `deleted` to `true`)
+- `q`: quit
+
+Progress is saved to the draft file after every question, so you can quit and continue later. All verified, non-deleted questions are written to `eval/questions.jsonl` with an `id`. The file is rebuilt on every run, and IDs are reassigned each time.
+
+Review rules:
+1. The answer is correct compared to the page text.
+2. The question is clear without the page.
+3. It does not reuse more than 4 words in a row from the page.
